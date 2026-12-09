@@ -1,0 +1,24 @@
+{
+    "java":  "C:\\Users\\Aa140\\Documents\\deepseek-harness\\default-workspace\\rpi3b-mc-server\\launcher\\jre8\\jdk8u514-b01-jre\\bin\\java.exe",
+    "server_dir":  "C:\\Users\\Aa140\\Documents\\deepseek-harness\\default-workspace\\rpi3b-mc-server\\launcher\\server",
+    "server_jar":  "forge-1.12.2-14.23.5.2859.jar",
+    "jvm_args":  [
+                     "-Xms512M",
+                     "-Xmx2048M",
+                     "-Xss8m"
+                 ],
+    "ssh_exe":  "C:\\Windows\\System32\\OpenSSH\\ssh.exe",
+    "ssh_key":  "C:\\Users\\Aa140\\.ssh\\mcpanel_ed25519",
+    "pi_host":  "192.168.10.2",
+    "mc_local_port":  25566,
+    "mc_remote_port":  25565,
+    "panel_forward_port":  18080,
+    "panel_port":  8080,
+    "agent_token":  "16b915529904cb4b074928dd4296149e64b561535d81961e",
+    "world_sync":  true,
+    "pi_world_dir":  "/srv/mc/world",
+    "auto_start":  true,
+    "heartbeat_interval":  5,
+    "command_interval":  5,
+    "server_version":  "1.12.2"
+}

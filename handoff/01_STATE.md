@@ -8,10 +8,17 @@
 |------|-----|
 | 树莓派 | Raspberry Pi 3 Model B Rev 1.2（BCM2837，4×A53，954 MB RAM，SD 卡 29 GB） |
 | Pi 系统 | Debian 13 (trixie) aarch64 + DietPi 底座，内核 6.18.60+rpt-rpi-v8 |
-| Pi 以太网 | `192.168.10.2/24`，网关 `192.168.10.1`（= 这台 PC，网线直连） |
-| Pi WiFi | `HEREs Wifi`（**2.4G** ch11，-57 dBm）→ `100.70.138.90/24`，网关 `100.70.138.1` |
-| PC 以太网 | `192.168.10.1/24`（网线直连 Pi） |
-| PC WiFi | `100.70.138.17/24`（同一台路由器，PC 连的是 5G） |
+| Pi 以太网 | ~~`192.168.10.2/24`（网线直连 PC）~~ **2026-12-09 13:45 起网线已拔除，eth0 DOWN** |
+| Pi WiFi | `HEREs Wifi`（**2.4G** ch11）→ `100.70.138.90/24`，网关 `100.70.138.1` |
+| Pi Tailscale | `100.68.210.10`，域名 `rpi3b-mc.taild1a6e7.ts.net` |
+| PC Tailscale | `100.97.139.38`（机器名 `asus`） |
+| PC 以太网 | `192.168.10.1/24`（网线只到 PC，Pi 端已拔） |
+| PC WiFi | `100.70.138.17/24`（同一路由器；**该 AP 开启了客户端隔离，同 WiFi 设备互相不可见**） |
+
+**当前唯一 PC↔Pi 通道 = Tailscale**（`100.97.139.38` ↔ `100.68.210.10`）。
+pi 的 `pi_host` 配置、`handoff/tools/run.sh` 的首选地址都已切到 `100.68.210.10`。
+Tailscale 走 UDP 穿透，实测 RTT 约 2 ms（同一网段直连）→ 拔线后约 25 ms（DERP 或 WiFi 直连）。
+
 | 默认路由 | WiFi metric 50 优先；eth0 metric 300（保留内网路由） |
 
 **注意**：Pi 3B 的无线只支持 2.4G，`5G HEREs Wifi` 它连不上。不要把 SSID 改成 5G。
