@@ -258,6 +258,7 @@ class Server:
         self._done = threading.Event()
         self._players = 0
         self._players_lock = threading.Lock()
+        self._push_lock = threading.Lock()   # one world push at a time
         self._recent = deque(maxlen=80)   # console ring buffer for remote commands
         self._push_pending = False
 
@@ -428,6 +429,23 @@ class Server:
                   rc1, rc2, dt, failed)
         return False
 
+    def _push_world_safe(self) -> bool:
+        """Serialise pushes: the stop path and the player-left path can overlap."""
+        if not self._push_lock.acquire(blocking=False):
+            log.info("world sync: a push is already running; skipping this one")
+            return False
+        try:
+            return self._push_world()
+        finally:
+            self._push_lock.release()
+
+    def _push_after_leave(self) -> None:
+        time.sleep(3)  # let the server finish writing playerdata / region files
+        if self._state not in ("running", "stopping"):
+            return
+        log.info("world sync: last player left -> pushing world")
+        self._push_world_safe()
+
     def _push_world(self) -> bool:
         tar = self._tar()
         if not tar:
@@ -507,7 +525,7 @@ class Server:
                     log.warning("world sync: local world is NEWER than the Pi "
                                 "(%.0f > %.0f) -> pushing instead of pulling",
                                 local_m, remote_m)
-                    self._push_world()
+                    self._push_world_safe()
                 else:
                     self._pull_world()  # best effort; failure logged, server still starts
             self._pull_mods()      # best effort; Pi's mod set wins
@@ -590,7 +608,14 @@ class Server:
                 elif "left the game" in line:
                     with self._players_lock:
                         self._players = max(0, self._players - 1)
-                    log.info("player left (total tracked=%d)", self.players())
+                        remaining = self._players
+                    log.info("player left (total tracked=%d)", remaining)
+                    # Natural save point: a clean disconnect already flushed this
+                    # player's data and unloaded their chunks. Pushing here means a
+                    # later crash only loses "what happened with nobody online".
+                    if remaining == 0 and self.cfg.get("world_sync", True):
+                        threading.Thread(target=self._push_after_leave,
+                                         daemon=True).start()
                 elif ("Failed to bind" in line or "A fatal error" in line
                       or "OutOfMemory" in line):
                     log.error("mc console: %s", line.strip()[:220])
@@ -655,7 +680,7 @@ class Server:
                 self._close_console()
                 if self._push_pending and self.cfg.get("world_sync", True):
                     log.info("mc_stop: retrying pending world push ...")
-                    self._push_world()
+                    self._push_world_safe()
                 return True
             self._state = "stopping"
             log.info("mc_stop: sending 'stop' to server console ...")
@@ -683,7 +708,7 @@ class Server:
             self._state = "stopped"
             self._close_console()
             if self.cfg.get("world_sync", True):
-                self._push_world()
+                self._push_world_safe()
             return True
 
     def restart(self) -> bool:
