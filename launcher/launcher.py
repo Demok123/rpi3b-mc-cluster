@@ -353,6 +353,23 @@ class Server:
 
     # -- T6: world pull (before start) / push (after stop) -------------------
 
+    def _level_mtime(self, remote: bool) -> float:
+        """level.dat mtime, locally or on the Pi (0.0 when unknown)."""
+        if remote:
+            argv = self._ssh_base() + [
+                f"root@{self.cfg['pi_host']}",
+                f"stat -c %Y {self.cfg['pi_world_dir']}/level.dat 2>/dev/null || echo 0",
+            ]
+            try:
+                out = subprocess.run(argv, capture_output=True, text=True, timeout=20)
+                return float((out.stdout or "0").strip() or 0)
+            except (subprocess.SubprocessError, OSError, ValueError):
+                return 0.0
+        try:
+            return (Path(self.cfg["server_dir"]) / "world" / "level.dat").stat().st_mtime
+        except OSError:
+            return 0.0
+
     def _pull_world(self) -> bool:
         if not self._pi_has_world():
             log.info("world sync: no world on Pi yet (or Pi unreachable); skip pull")
@@ -479,7 +496,20 @@ class Server:
                           self.cfg["mc_local_port"])
                 return False
             if self.cfg.get("world_sync", True):
-                self._pull_world()  # best effort; failure logged, server still starts
+                # The Pi is meant to be authoritative, but a killed server never
+                # gets to push, so the Pi's copy can be older than the local one.
+                # Pulling in that case silently rolls the world (and player
+                # positions) back — so compare level.dat mtimes and let the newer
+                # side win.
+                local_m = self._level_mtime(remote=False)
+                remote_m = self._level_mtime(remote=True)
+                if local_m and local_m > remote_m + 2:
+                    log.warning("world sync: local world is NEWER than the Pi "
+                                "(%.0f > %.0f) -> pushing instead of pulling",
+                                local_m, remote_m)
+                    self._push_world()
+                else:
+                    self._pull_world()  # best effort; failure logged, server still starts
             self._pull_mods()      # best effort; Pi's mod set wins
             java = self.cfg["java"]
             jar = Path(self.cfg["server_dir"]) / self.cfg["server_jar"]
