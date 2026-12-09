@@ -1,0 +1,44 @@
+# --- huge local build artifacts (not part of the source) ------------------
+buildroot-2024.05.3/
+buildroot-os/
+output/
+cuberite-rpi3b/output/
+dist/
+**/target/
+**/node_modules/
+
+# --- server / runtime state ----------------------------------------------
+launcher/jre8/
+launcher/server/
+launcher/genwork/
+launcher/logs/
+launcher/dist/
+*.log
+*.mca
+world/
+world.bak-*/
+world.stage-*/
+mods.stage-*/
+
+# --- secrets (never commit) ----------------------------------------------
+.secrets.local
+launcher/config.json
+ops.json
+server.properties
+eula.txt
+**/config.json
+!packaging/config.example.json
+
+# --- scratch -------------------------------------------------------------
+.scratch/
+*.tmp
+*.zip
+
+# --- third-party binaries / build caches ---------------------------------
+dietpi-deployment/offline-packages/
+launcher/build/
+cuberite-rpi3b/output/
+__pycache__/
+*.pyc
+*.pyz
+*.pkg

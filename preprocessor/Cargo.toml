@@ -1,0 +1,61 @@
+[package]
+name = "rpi3b-preprocessor"
+version = "0.1.0"
+edition = "2021"
+description = "Lightweight MC server preprocessing engine for Raspberry Pi 3B"
+
+[[bin]]
+name = "preprocessor"
+path = "src/main.rs"
+
+[lib]
+name = "preprocessor"
+path = "src/lib.rs"
+
+[dependencies]
+# Crypto
+ring = "0.17"                    # HMAC-SHA256, constant-time comparison
+sha2 = "0.10"                    # Merkle tree hashing
+
+# Compression
+zstd = "0.13"                    # zstd level-3 compression
+
+# Serialization
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"                 # Debug/human-readable output
+bincode = "1"                    # Compact binary serialization for storage
+
+# Async runtime (minimal)
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "time", "net", "macros", "signal"], default-features = false }
+
+# Logging
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+# Error handling
+thiserror = "2"
+anyhow = "1"
+
+# Storage
+rusqlite = { version = "0.31" }  # Uses system SQLite via pkg-config (Buildroot provides libsqlite3-dev:arm64)
+
+# Inter-process communication (protocol-frontend → preprocessor channel)
+crossbeam = "0.8"
+
+[dev-dependencies]
+criterion = "0.5"                # Benchmarking
+tempfile = "3"                   # Temp files for testing
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true                     # Strip symbols for smaller binary on RPi3B
+panic = "abort"                  # No unwinding = smaller + faster
+
+[target.aarch64-unknown-linux-gnu]
+linker = "aarch64-linux-gnu-gcc"
+
+[target.aarch64-unknown-linux-musl]
+linker = "aarch64-linux-gnu-gcc"
+rustflags = ["-C", "target-feature=+crt-static"]

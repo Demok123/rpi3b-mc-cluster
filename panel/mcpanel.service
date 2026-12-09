@@ -1,0 +1,26 @@
+[Unit]
+Description=Maintenance panel for RPi3B game server
+After=network-online.target pi-wifi.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /usr/local/sbin/mcpanel
+
+# /run and /var/log are tmpfs on this image (DietPi ramlog). Without these two
+# directives the unit dies with status=226/NAMESPACE after every reboot, because
+# ProtectSystem=strict requires every ReadWritePaths entry to exist first.
+RuntimeDirectory=mcpanel
+LogsDirectory=mcpanel
+RuntimeDirectoryMode=0755
+
+Restart=always
+RestartSec=3
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/srv/mc /srv/mc-backups /etc/mcpanel
+MemoryMax=120M
+
+[Install]
+WantedBy=multi-user.target

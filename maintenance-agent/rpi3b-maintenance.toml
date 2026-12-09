@@ -1,0 +1,59 @@
+# ============================================================
+# RPi3B Maintenance Agent Configuration
+# Place at: /etc/rpi3b-maintenance.toml
+# ============================================================
+
+# Health check frequency (seconds)
+health_check_interval_secs = 10
+
+# Restart policy
+max_restart_attempts = 5
+restart_base_delay_secs = 5    # Doubles each attempt: 5, 10, 20, 40, 80s
+
+# Monitored services
+[[monitored_services]]
+name = "mc-server"
+check_method = "systemd"
+target = "cuberite.service"
+critical = true                 # Agent tries full reboot if this can't recover
+
+[[monitored_services]]
+name = "preprocessor"
+check_method = "process"
+target = "preprocessor"
+restart_command = "/home/mc/server/preprocessor &"
+critical = false                # Non-critical: log warning but don't reboot
+
+[[monitored_services]]
+name = "playit"
+check_method = "systemd"
+target = "playit.service"
+critical = false
+
+# Memory thresholds (MB)
+memory_warning_mb = 700
+memory_critical_mb = 850        # Triggers drop_caches + GC signal
+
+# Disk thresholds (%)
+disk_usage_warning_pct = 80     # Rotates logs
+disk_usage_critical_pct = 95    # Aggressive cleanup
+
+# Temperature thresholds (Celsius)
+temp_throttle_celsius = 70.0    # Reduces view-distance/spawn-rate
+temp_shutdown_celsius = 85.0    # Safe shutdown + poweroff
+
+# Hardware watchdog
+watchdog_device = "/dev/watchdog0"
+watchdog_timeout_secs = 30      # Must be > health_check_interval * 2
+
+# Logging
+log_dir = "/var/log/rpi3b-maintenance"
+max_log_size_mb = 10
+
+# OTA updates (disabled by default for stability)
+enable_ota_updates = false
+ota_update_url = ""
+
+# Network tunnel checks
+tailscale_check_enabled = true
+playit_check_enabled = true

@@ -1,0 +1,18 @@
+[Unit]
+Description=Expose the reverse-tunnelled MC port on the Tailscale interface
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+# dropbear binds remote forwards to 127.0.0.1 only, so Tailscale peers cannot
+# reach the Minecraft port. This relays the Tailscale IP to the loopback port.
+# It deliberately does NOT touch sshd: restarting dropbear to add `-a` is a
+# lockout risk on a box with no serial console.
+# If the node's Tailscale IP changes, update the bind= value here.
+ExecStart=/usr/bin/socat -d TCP-LISTEN:25565,bind=100.68.210.10,fork,reuseaddr TCP:127.0.0.1:25565
+Restart=always
+RestartSec=3
+LimitNOFILE=4096
+
+[Install]
+WantedBy=multi-user.target

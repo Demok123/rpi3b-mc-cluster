@@ -1,0 +1,47 @@
+# DietPi Configuration for RPi3B MC Server
+# This file is read on first boot to automate setup
+
+# === System Settings ===
+dietpi_hostname='rpi3b-mc'
+dietpi_locale='en_US.UTF-8'
+dietpi_keyboard='us'
+dietpi_timezone='America/Chicago'
+
+# === SSH Configuration ===
+dietpi_ssh_enable='YES'
+dietpi_ssh_allow_root='YES'
+dietpi_ssh_password='raspberry'  # Change after first login!
+
+# === Network Configuration (Static IP) ===
+dietpi_network_interface_static='eth0'
+dietpi_network_ip_static='192.168.10.2/24'
+dietpi_network_gateway='192.168.10.1'
+dietpi_network_dns1='8.8.8.8'
+dietpi_network_dns2='8.8.4.4'
+
+# === Software Installation ===
+# Install Cuberite (will be compiled from source if not in repos)
+dietpi_install_cuberite='NO'  # We'll install manually via script
+
+# === First Boot Script ===
+# Execute custom setup script after initial configuration
+dietpi_script_firstboot='/boot/setup-mc-server.sh'
+
+# === Performance Tuning ===
+# Enable ZRAM for compressed swap
+dietpi_zram_size='50'  # 50% of RAM
+dietpi_zram_compressor='lz4'
+
+# Optimize I/O scheduler for SD card
+dietpi_io_scheduler='mq-deadline'
+
+# Reduce GPU memory split (headless server)
+dietpi_gpu_mem='16'  # 16MB to GPU, rest to CPU
+
+# === Logging ===
+dietpi_logrotate_enable='YES'
+dietpi_journald_maxsize='50M'
+
+# === Security ===
+dietpi_fail2ban_enable='YES'
+dietpi_unattended_upgrades_enable='YES'

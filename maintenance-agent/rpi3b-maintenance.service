@@ -1,0 +1,31 @@
+[Unit]
+Description=RPi3B Maintenance Agent (Self-Healing Daemon)
+After=network.target cuberite.service
+Wants=cuberite.service
+
+# Critical: restart immediately if this agent crashes
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/maintenance-agent
+Restart=always
+RestartSec=2
+
+# Run with minimal resources but enough for health checks
+MemoryMax=50M
+CPUQuota=5%
+Nice=-5              # Higher priority than MC server (Nice=10)
+
+# Security: read-only rootfs except log dir and watchdog device
+ProtectSystem=strict
+ReadWritePaths=/var/log/rpi3b-maintenance /dev/watchdog0
+PrivateTmp=yes
+NoNewPrivileges=yes
+
+# Watchdog integration: if systemd detects the agent is unresponsive,
+# it will kill it (and Restart=always brings it back)
+WatchdogSec=60
+
+[Install]
+WantedBy=multi-user.target

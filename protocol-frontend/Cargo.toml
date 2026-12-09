@@ -1,0 +1,53 @@
+[package]
+name = "rpi3b-protocol-frontend"
+version = "0.1.0"
+edition = "2021"
+description = "MC 1.12.2 protocol frontend for RPi3B preprocessing architecture"
+
+[[bin]]
+name = "protocol-frontend"
+path = "src/main.rs"
+
+[lib]
+name = "protocol_frontend"
+path = "src/lib.rs"
+
+[dependencies]
+# MC Protocol (generated packet definitions for Protocol 340)
+ghast-protocol = { version = "0.4", features = ["v1_12_2"] }
+ghast-world = { version = "0.5", features = ["v1_12"] }
+
+# Networking
+tokio = { version = "1", features = ["rt-multi-thread", "net", "io-util", "sync", "time", "macros"], default-features = false }
+
+# Serialization
+serde = { version = "1", features = ["derive"] }
+bincode = "1"
+
+# Crypto (for encryption if online-mode enabled later)
+ring = "0.17"
+
+# Logging
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+# Error handling
+anyhow = "1"
+thiserror = "2"
+
+# Link to preprocessor crate for types and pipeline
+rpi3b-preprocessor = { path = "../preprocessor" }
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"
+
+[target.aarch64-unknown-linux-musl]
+linker = "aarch64-linux-gnu-gcc"
+rustflags = ["-C", "target-feature=+crt-static"]

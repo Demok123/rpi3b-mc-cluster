@@ -1,0 +1,22 @@
+# ============================================================
+# playit.gg Tunnel Configuration for RPi3B MC Server
+# Free public TCP tunnel - no account needed for basic use
+# 
+# After starting, check the output for your public address:
+#   e.g., "tcp://xxx.playit.gg:xxxxx"
+# Players connect to that address instead of 192.168.10.2:25565
+# ============================================================
+
+# Listener: forward local MC server port to playit.gg
+[[tunnels]]
+name = "minecraft-rpi3b"
+type = "tcp"
+local_host = "127.0.0.1"
+local_port = 25565
+
+# Optional: assign a custom subdomain (requires free playit.gg account)
+# Uncomment and set after registering at https://playit.gg
+# custom_domain = "your-name.playit.gg"
+
+# Bind address for the tunnel agent's web UI (optional)
+bind_addr = "0.0.0.0:443"

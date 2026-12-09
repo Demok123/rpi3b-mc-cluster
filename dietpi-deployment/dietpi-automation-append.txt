@@ -1,0 +1,31 @@
+# ============================================================
+# RPi3B MC Server - DietPi Automation Settings
+# Append these lines to the EXISTING dietpi.txt file
+# DO NOT replace the entire file - just append this section
+# ============================================================
+
+##### Custom MC Server Configuration #####
+# These settings will be applied on first boot via AUTO_SETUP
+
+# Hostname
+AUTO_SETUP_NET_HOSTNAME=rpi3b-mc
+
+# Static IP configuration (direct cable to PC)
+AUTO_SETUP_NET_USESTATIC=1
+AUTO_SETUP_NET_STATIC_IP=192.168.10.2/24
+AUTO_SETUP_NET_STATIC_GATEWAY=192.168.10.1
+AUTO_SETUP_NET_STATIC_DNS=8.8.8.8 8.8.4.4
+
+# Timezone
+AUTO_SETUP_TIMEZONE=America/Chicago
+
+# Locale and keyboard
+AUTO_SETUP_LOCALE=en_US.UTF-8
+AUTO_SETUP_KEYBOARD_LAYOUT=us
+
+# Global password (change after first login!)
+AUTO_SETUP_GLOBAL_PASSWORD=raspberry
+
+# First boot script path
+# NOTE: This must point to a script in /boot/ or /root/
+AUTO_SETUP_SCRIPT_FIRSTBOOT=/boot/setup-mc-server.sh
